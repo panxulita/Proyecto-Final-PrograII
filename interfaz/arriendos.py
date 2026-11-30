@@ -107,17 +107,68 @@ def abrir_arriendos():
         modo_arriendos.set(modo)
         cargar_arriendos()
 
+    
     def guardar_arriendo():
+
+        if not cliente.get():
+            messagebox.showwarning(
+                "Aviso",
+                "Seleccione un cliente."
+            )
+            return
+
+        if not equipo.get():
+            messagebox.showwarning(
+                "Aviso",
+                "Seleccione un equipo."
+            )
+            return
+
+        if not fecha_inicio.get().strip():
+            messagebox.showwarning(
+                "Aviso",
+                "Ingrese la fecha de inicio."
+            )
+            return
+
+        if not fecha_fin.get().strip():
+            messagebox.showwarning(
+                "Aviso",
+                "Ingrese la fecha de término."
+            )
+            return
+
+        if not cantidad.get().strip():
+            messagebox.showwarning(
+                "Aviso",
+                "Ingrese la cantidad de unidades."
+            )
+            return
+
         try:
             id_cliente = int(cliente.get().split(" - ")[0])
             id_equipo = int(equipo.get().split(" - ")[0])
 
-            inicio = date.fromisoformat(fecha_inicio.get())
-            termino = date.fromisoformat(fecha_fin.get())
-            unidades = int(cantidad.get())
+            inicio = date.fromisoformat(fecha_inicio.get().strip())
+            termino = date.fromisoformat(fecha_fin.get().strip())
+
+            cantidad_texto = cantidad.get().strip()
+
+            unidades = int(cantidad_texto)
+
+            if unidades <= 0:
+                messagebox.showerror(
+                    "Cantidad inválida",
+                    "La cantidad debe ser mayor que cero."
+                )
+                return
 
             resultado, mensaje = registrar_arriendo(
-                id_equipo, id_cliente, inicio, termino, unidades
+                id_equipo,
+                id_cliente,
+                inicio,
+                termino,
+                unidades
             )
 
             if resultado:
@@ -125,13 +176,24 @@ def abrir_arriendos():
                 cargar_arriendos()
                 cargar_datos()
             else:
-                messagebox.showerror("Error al registrar arriendo", mensaje)
+                messagebox.showerror(
+                    "Error al registrar arriendo",
+                    mensaje
+                )
 
-        except (ValueError, IndexError):
+        except ValueError:
+            messagebox.showerror(
+                "Datos inválidos",
+                "Revise las fechas y la cantidad ingresada. "
+                "La cantidad debe ser un número entero."
+            )
+
+        except IndexError:
             messagebox.showerror(
                 "Error",
-                "Revise los datos, la cantidad y las fechas ingresadas."
+                "Seleccione correctamente el cliente y el equipo."
             )
+
 
 
     def devolver():
