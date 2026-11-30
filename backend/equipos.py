@@ -11,7 +11,7 @@ def registrar_equipo(nombre, categoria_id, precio_diario,
     nombre = nombre.strip()
 
     if tipo_equipo not in ("balon", "raqueta", "pesa"):
-      return False, "Debe seleccionar un tipo de equipo válido.
+      return False, "Debe seleccionar un tipo de equipo válido."
 
     if not nombre:
         return False, "El nombre del equipo es obligatorio."
