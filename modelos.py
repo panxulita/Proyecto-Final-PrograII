@@ -41,6 +41,11 @@ class Categoria(Base):
         back_populates="categoria"
     )
 
+    tipo_equipo: Mapped[str] = mapped_column(
+    String(30),
+    nullable=False
+)
+
     def __repr__(self):
         return (
             f"Categoria(id={self.id}, "
