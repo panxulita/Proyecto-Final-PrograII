@@ -41,11 +41,7 @@ class Categoria(Base):
         back_populates="categoria"
     )
 
-    tipo_equipo: Mapped[str] = mapped_column(
-    String(30),
-    nullable=False
-)
-
+    
     def __repr__(self):
         return (
             f"Categoria(id={self.id}, "
@@ -83,6 +79,11 @@ class Equipo(Base):
         String(100),
         nullable=False
     )
+
+    tipo_equipo: Mapped[str] = mapped_column(
+    String(30),
+    nullable=False
+)
 
     categoria_id: Mapped[int] = mapped_column(
         ForeignKey("categoria.id"),
