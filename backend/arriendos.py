@@ -1,4 +1,3 @@
-
 from conexion import Session
 from modelos import Arriendo, Equipo, Cliente
 from datetime import date
@@ -9,21 +8,18 @@ from sqlalchemy.exc import SQLAlchemyError
 def registrar_arriendo(equipo_id, cliente_id, fecha_inicio,
                        fecha_fin_prevista, cantidad):
 
-    # Validar identificadores
     if not isinstance(equipo_id, int) or equipo_id <= 0:
         return False, "El equipo seleccionado no es válido."
 
     if not isinstance(cliente_id, int) or cliente_id <= 0:
         return False, "El cliente seleccionado no es válido."
 
-    # Validar cantidad
     if isinstance(cantidad, bool) or not isinstance(cantidad, int):
         return False, "La cantidad debe ser un número entero."
 
     if cantidad <= 0:
         return False, "La cantidad debe ser mayor a cero."
 
-    # Validar fechas
     if not isinstance(fecha_inicio, date) or not isinstance(fecha_fin_prevista, date):
         return False, "Las fechas ingresadas no son válidas."
 
@@ -188,7 +184,6 @@ def eliminar_todos_los_arriendos():
 
             arriendos = sesion.query(Arriendo).all()
 
-            # Calcular las unidades que deben restituirse por equipo.
             restituciones = {}
 
             for arriendo in arriendos:
@@ -199,7 +194,6 @@ def eliminar_todos_los_arriendos():
                         + arriendo.cantidad
                     )
 
-            # Validar todos los equipos antes de modificar el inventario.
             equipos = {}
 
             for equipo_id, cantidad in restituciones.items():
@@ -216,7 +210,6 @@ def eliminar_todos_los_arriendos():
 
                 equipos[equipo_id] = (equipo, nuevo_stock)
 
-            # Restituir el stock.
             for equipo, nuevo_stock in equipos.values():
                 equipo.stock_disponible = nuevo_stock
 
