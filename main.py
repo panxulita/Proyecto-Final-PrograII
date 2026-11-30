@@ -1,3 +1,4 @@
+
 import tkinter as tk
 import subprocess
 import sys
@@ -8,6 +9,7 @@ from sqlalchemy import inspect
 
 
 def crear_tablas():
+
     Base.metadata.create_all(bind=engine)
 
     print("Base de datos creada correctamente.")
@@ -26,11 +28,12 @@ def abrir_modulo(modulo):
 
 
 def main():
+
     crear_tablas()
 
     ventana = tk.Tk()
     ventana.title("Sistema de Arriendo de Equipos Deportivos")
-    ventana.geometry("500x620")
+    ventana.geometry("500x700")
     ventana.resizable(False, False)
 
     titulo = tk.Label(
@@ -48,7 +51,7 @@ def main():
     subtitulo.pack(pady=5)
 
     botones = tk.Frame(ventana)
-    botones.pack(pady=30)
+    botones.pack(pady=25)
 
     tk.Button(
         botones,
@@ -56,7 +59,7 @@ def main():
         width=30,
         height=2,
         command=lambda: abrir_modulo("interfaz.clientes")
-    ).pack(pady=8)
+    ).pack(pady=7)
 
     tk.Button(
         botones,
@@ -64,7 +67,7 @@ def main():
         width=30,
         height=2,
         command=lambda: abrir_modulo("interfaz.equipos")
-    ).pack(pady=8)
+    ).pack(pady=7)
 
     tk.Button(
         botones,
@@ -72,7 +75,15 @@ def main():
         width=30,
         height=2,
         command=lambda: abrir_modulo("interfaz.categorias")
-    ).pack(pady=8)
+    ).pack(pady=7)
+
+    tk.Button(
+        botones,
+        text="Gestionar Tipos de Equipo",
+        width=30,
+        height=2,
+        command=lambda: abrir_modulo("interfaz.tipos_equipo")
+    ).pack(pady=7)
 
     tk.Button(
         botones,
@@ -80,7 +91,7 @@ def main():
         width=30,
         height=2,
         command=lambda: abrir_modulo("interfaz.arriendos")
-    ).pack(pady=8)
+    ).pack(pady=7)
 
     tk.Button(
         botones,
@@ -88,7 +99,7 @@ def main():
         width=30,
         height=2,
         command=lambda: abrir_modulo("interfaz.graficos")
-    ).pack(pady=8)
+    ).pack(pady=7)
 
     ventana.mainloop()
 
