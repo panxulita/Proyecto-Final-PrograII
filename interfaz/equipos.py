@@ -240,7 +240,8 @@ def abrir_equipos():
             nombre_equipo,
             categoria_id,
             precio_equipo,
-            stock_equipo
+            stock_equipo,
+            tipo.get()
         )
 
         if resultado:
