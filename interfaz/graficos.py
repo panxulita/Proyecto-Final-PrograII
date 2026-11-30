@@ -1,4 +1,3 @@
-
 from collections import Counter
 import tkinter as tk
 
@@ -13,8 +12,8 @@ def abrir_graficos():
 
     ventana = tk.Toplevel()
     ventana.title("Estadísticas de arriendos")
-    ventana.geometry("1050x750")
-    ventana.minsize(850, 600)
+    ventana.geometry("1050x850")
+    ventana.minsize(850, 650)
 
     titulo = tk.Label(
         ventana,
@@ -27,98 +26,102 @@ def abrir_graficos():
 
     conteo_categorias = Counter()
     conteo_equipos = Counter()
+    conteo_tipos = Counter()
 
     for arriendo in arriendos:
-        categoria = arriendo.equipo.categoria.nombre
-        equipo = arriendo.equipo.nombre
 
-        conteo_categorias[categoria] += 1
-        conteo_equipos[equipo] += 1
+        equipo = arriendo.equipo
 
-    figura = Figure(figsize=(10, 7), dpi=100)
+        conteo_categorias[equipo.categoria.nombre] += 1
+        conteo_equipos[equipo.nombre] += 1
+        conteo_tipos[equipo.tipo_equipo.nombre] += 1
 
-    grafico = figura.add_subplot(211)
+    figura = Figure(figsize=(10, 10), dpi=100)
 
-    # Gráfico de arriendos por categoría
-    if conteo_categorias:
+    def crear_grafico(posicion, datos, titulo_grafico, etiqueta):
 
-        categorias = sorted(conteo_categorias.items())
+        grafico = figura.add_subplot(posicion)
 
-        nombres = [item[0] for item in categorias]
-        cantidades = [item[1] for item in categorias]
+        if datos:
 
-        barras = grafico.barh(nombres, cantidades)
+            elementos = sorted(
+                datos.items(),
+                key=lambda item: item[1]
+            )
 
-        grafico.set_title(
-            "Arriendos por categoría",
-            fontsize=13,
-            fontweight="bold"
-        )
+            nombres = [item[0] for item in elementos]
+            cantidades = [item[1] for item in elementos]
 
-        grafico.set_xlabel("Cantidad de arriendos")
-        grafico.set_ylabel("Categoría")
-        grafico.xaxis.set_major_locator(MaxNLocator(integer=True))
-        grafico.set_xlim(0, max(cantidades) * 1.25)
+            barras = grafico.barh(nombres, cantidades)
 
-        for barra, cantidad in zip(barras, cantidades):
+            grafico.set_title(
+                titulo_grafico,
+                fontsize=13,
+                fontweight="bold"
+            )
+
+            grafico.set_xlabel(etiqueta)
+            grafico.xaxis.set_major_locator(
+                MaxNLocator(integer=True)
+            )
+
+            grafico.set_xlim(
+                0,
+                max(cantidades) * 1.25
+            )
+
+            grafico.tick_params(axis="y", labelsize=9)
+
+            for barra, cantidad in zip(barras, cantidades):
+
+                grafico.text(
+                    barra.get_width() + 0.05,
+                    barra.get_y() + barra.get_height() / 2,
+                    str(cantidad),
+                    va="center",
+                    fontweight="bold"
+                )
+
+        else:
+
+            grafico.set_title(
+                titulo_grafico,
+                fontsize=13,
+                fontweight="bold"
+            )
+
             grafico.text(
-                barra.get_width() + 0.05,
-                barra.get_y() + barra.get_height() / 2,
-                str(cantidad),
+                0.5,
+                0.5,
+                "No hay arriendos registrados",
+                ha="center",
                 va="center",
-                fontweight="bold"
+                transform=grafico.transAxes
             )
 
-    else:
-        grafico.text(
-            0.5, 0.5,
-            "No hay arriendos registrados",
-            ha="center",
-            va="center"
-        )
+            grafico.set_xticks([])
+            grafico.set_yticks([])
 
-    grafico2 = figura.add_subplot(212)
+    crear_grafico(
+        311,
+        conteo_categorias,
+        "Arriendos por categoría",
+        "Cantidad de arriendos"
+    )
 
-    # Gráfico de equipos más arrendados
-    if conteo_equipos:
+    crear_grafico(
+        312,
+        conteo_tipos,
+        "Arriendos por tipo de equipo",
+        "Cantidad de arriendos"
+    )
 
-        equipos = sorted(conteo_equipos.items())
-
-        nombres_equipos = [item[0] for item in equipos]
-        cantidades_equipos = [item[1] for item in equipos]
-
-        barras = grafico2.barh(
-            nombres_equipos,
-            cantidades_equipos
-        )
-
-        grafico2.set_title(
-            "Equipos más arrendados",
-            fontsize=13,
-            fontweight="bold"
-        )
-
-        grafico2.set_xlabel("Cantidad de arriendos")
-        grafico2.set_ylabel("Equipo")
-        grafico2.xaxis.set_major_locator(MaxNLocator(integer=True))
-        grafico2.set_xlim(0, max(cantidades_equipos) * 1.25)
-
-        for barra, cantidad in zip(barras, cantidades_equipos):
-            grafico2.text(
-                barra.get_width() + 0.05,
-                barra.get_y() + barra.get_height() / 2,
-                str(cantidad),
-                va="center",
-                fontweight="bold"
-            )
-
-    else:
-        grafico2.text(
-            0.5, 0.5,
-            "No hay arriendos registrados",
-            ha="center",
-            va="center"
-        )
+    crear_grafico(
+        313,
+        conteo_equipos,
+        "Equipos más arrendados",
+        "Cantidad de arriendos"
+    )
 
     figura.tight_layout(pad=3)
 
