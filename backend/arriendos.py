@@ -95,6 +95,7 @@ def listar_historial_arriendos():
             sesion.query(Arriendo)
             .options(
                 joinedload(Arriendo.equipo).joinedload(Equipo.categoria),
+                joinedload(Arriendo.equipo).joinedload(Equipo.tipo_equipo),
                 joinedload(Arriendo.cliente)
             )
             .order_by(Arriendo.id)
