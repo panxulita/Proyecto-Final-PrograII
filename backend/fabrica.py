@@ -1,4 +1,3 @@
-
 from abc import ABC, abstractmethod
 from modelos import Equipo
 
@@ -6,67 +5,41 @@ from modelos import Equipo
 class FabricaEquipo(ABC):
 
     @abstractmethod
-    def crear_equipo(self, nombre, categoria_id,
-                     precio_diario, stock_total):
+    def crear_equipo(
+        self,
+        nombre,
+        categoria_id,
+        tipo_equipo_id,
+        precio_diario,
+        stock_total
+    ):
         pass
 
 
-class FabricaBalon(FabricaEquipo):
+class FabricaEquipoDeportivo(FabricaEquipo):
 
-    def crear_equipo(self, nombre, categoria_id,
-                     precio_diario, stock_total):
+    def crear_equipo(
+        self,
+        nombre,
+        categoria_id,
+        tipo_equipo_id,
+        precio_diario,
+        stock_total
+    ):
 
         return Equipo(
             nombre=nombre,
-            tipo_equipo="balon",
             categoria_id=categoria_id,
+            tipo_equipo_id=tipo_equipo_id,
             precio_diario=precio_diario,
             stock_total=stock_total,
             stock_disponible=stock_total
         )
 
 
-class FabricaRaqueta(FabricaEquipo):
+def obtener_fabrica(tipo_equipo_id):
 
-    def crear_equipo(self, nombre, categoria_id,
-                     precio_diario, stock_total):
+    if not isinstance(tipo_equipo_id, int) or tipo_equipo_id <= 0:
+        raise ValueError("Tipo de equipo no válido.")
 
-        return Equipo(
-            nombre=nombre,
-            tipo_equipo="raqueta",
-            categoria_id=categoria_id,
-            precio_diario=precio_diario,
-            stock_total=stock_total,
-            stock_disponible=stock_total
-        )
-
-
-class FabricaPesa(FabricaEquipo):
-
-    def crear_equipo(self, nombre, categoria_id,
-                     precio_diario, stock_total):
-
-        return Equipo(
-            nombre=nombre,
-            tipo_equipo="pesa",
-            categoria_id=categoria_id,
-            precio_diario=precio_diario,
-            stock_total=stock_total,
-            stock_disponible=stock_total
-        )
-
-
-def obtener_fabrica(tipo_equipo):
-
-    fabricas = {
-        "balon": FabricaBalon,
-        "raqueta": FabricaRaqueta,
-        "pesa": FabricaPesa
-    }
-
-    tipo = tipo_equipo.strip().lower()
-
-    if tipo not in fabricas:
-        raise ValueError("Tipo de equipo no reconocido.")
-
-    return fabricas[tipo]()
+    return FabricaEquipoDeportivo()
