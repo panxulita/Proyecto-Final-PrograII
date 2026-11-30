@@ -75,6 +75,7 @@ def abrir_equipos():
     tabla.pack(fill="both", expand=True, padx=20, pady=15)
 
     categorias_lista = []
+    tipos_equipos = {}
 
     def cargar_categorias():
         categorias_lista.clear()
@@ -86,8 +87,11 @@ def abrir_equipos():
 
     def cargar_equipos():
         tabla.delete(*tabla.get_children())
+        tipos_equipos.clear()
 
         for equipo in listar_equipos():
+            tipos_equipos[equipo.id] = equipo.tipo_equipo
+           
             tabla.insert("", "end", values=(
                 equipo.id,
                 equipo.nombre,
@@ -176,6 +180,7 @@ def abrir_equipos():
             nombre.insert(0, datos[1])
             precio.insert(0, datos[3])
             stock.insert(0, datos[4])
+            tipo.set(tipos_equipos.get(int(datos[0]), ""))
 
             for c in categorias_lista:
                 if c.nombre == datos[2]:
@@ -225,6 +230,16 @@ def abrir_equipos():
                 "Error",
                 "Verifique que el precio y stock sean numéricos válidos."
             )
+            return
+
+        if not tipo.get():
+            messagebox.showwarning("Aviso", "Seleccione el tipo de equipo.")
+            return
+
+        tipo_equipo = tipo.get().strip().lower()
+
+        if tipo_equipo not in ("balon", "raqueta", "pesa"):
+            messagebox.showerror("Error", "Seleccione un tipo de equipo válido.")
             return
 
         if precio_equipo <= 0:
