@@ -72,12 +72,15 @@ def buscar_equipo(id_equipo):
 
 
 def actualizar_equipo(id_equipo, nombre, categoria_id,
-                     precio_diario, stock_total):
+                      precio_diario, stock_total, tipo_equipo):
 
     nombre = nombre.strip()
 
     if not nombre:
         return False, "El nombre del equipo es obligatorio."
+
+    if tipo_equipo not in ("balon", "raqueta", "pesa"):
+        return False, "Debe seleccionar un tipo de equipo válido."
 
     try:
         precio_diario = float(precio_diario)
@@ -103,7 +106,6 @@ def actualizar_equipo(id_equipo, nombre, categoria_id,
             if categoria is None:
                 return False, "La categoría no existe."
 
-            # Calculamos cuántos equipos están actualmente arrendados.
             stock_arrendado = (
                 equipo.stock_total - equipo.stock_disponible
             )
@@ -115,17 +117,17 @@ def actualizar_equipo(id_equipo, nombre, categoria_id,
                 )
 
             equipo.nombre = nombre
+            equipo.tipo_equipo = tipo_equipo
             equipo.categoria_id = categoria_id
             equipo.precio_diario = precio_diario
             equipo.stock_total = stock_total
-
-            # Descontamos del nuevo stock los equipos arrendados.
             equipo.stock_disponible = stock_total - stock_arrendado
 
         return True, "Equipo actualizado correctamente."
 
     except (IntegrityError, ValueError, TypeError) as error:
         return False, f"No se pudo actualizar el equipo: {error}"
+
 
 
 def eliminar_equipo(id_equipo):
