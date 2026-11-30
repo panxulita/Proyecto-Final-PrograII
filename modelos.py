@@ -1,4 +1,3 @@
-
 from sqlalchemy import (
     String,
     Integer,
@@ -41,12 +40,34 @@ class Categoria(Base):
         back_populates="categoria"
     )
 
-    
     def __repr__(self):
         return (
             f"Categoria(id={self.id}, "
             f"nombre={self.nombre}, "
             f"descripcion={self.descripcion})"
+        )
+
+
+class TipoEquipo(Base):
+
+    __tablename__ = "tipo_equipo"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    nombre: Mapped[str] = mapped_column(
+        String(50),
+        unique=True,
+        nullable=False
+    )
+
+    equipos: Mapped[list["Equipo"]] = relationship(
+        back_populates="tipo_equipo"
+    )
+
+    def __repr__(self):
+        return (
+            f"TipoEquipo(id={self.id}, "
+            f"nombre={self.nombre})"
         )
 
 
@@ -80,10 +101,10 @@ class Equipo(Base):
         nullable=False
     )
 
-    tipo_equipo: Mapped[str] = mapped_column(
-    String(30),
-    nullable=False
-)
+    tipo_equipo_id: Mapped[int] = mapped_column(
+        ForeignKey("tipo_equipo.id"),
+        nullable=False
+    )
 
     categoria_id: Mapped[int] = mapped_column(
         ForeignKey("categoria.id"),
@@ -106,6 +127,10 @@ class Equipo(Base):
     )
 
     categoria: Mapped["Categoria"] = relationship(
+        back_populates="equipos"
+    )
+
+    tipo_equipo: Mapped["TipoEquipo"] = relationship(
         back_populates="equipos"
     )
 
