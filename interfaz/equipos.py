@@ -92,7 +92,7 @@ def abrir_equipos():
                 equipo.id,
                 equipo.nombre,
                 equipo.categoria.nombre,
-                equipo.precio_diario,
+                str(equipo.precio_diario).rstrip("0").rstrip("."),
                 equipo.stock_total,
                 equipo.stock_disponible
             ))
