@@ -2,76 +2,86 @@
 # Sistema de Gestión de Arriendo de Equipamiento Deportivo
 
 **Proyecto Final – Evaluación 3**  
-**Programación II – Universidad Católica de Temuco**
+**Asignatura:** Programación II  
 
-## Descripción del proyecto
+## 1. Descripción del proyecto
 
 El Sistema de Gestión de Arriendo de Equipamiento Deportivo es una aplicación de escritorio desarrollada en Python, cuyo objetivo es facilitar la administración de categorías, equipos deportivos, clientes y arriendos.
 
-El sistema permite registrar, consultar, modificar y eliminar información, gestionar la disponibilidad del inventario, registrar arriendos y procesar devoluciones. Además, incorpora validaciones para evitar errores en las operaciones y gráficos estadísticos que permiten visualizar información obtenida desde la base de datos.
+El sistema permite registrar, consultar, modificar y eliminar información, administrar la disponibilidad del inventario, gestionar arriendos y procesar devoluciones.
 
-La información se almacena de manera persistente utilizando SQLite y SQLAlchemy ORM.
+Además, incorpora validaciones para evitar inconsistencias en los datos y gráficos estadísticos que permiten visualizar información obtenida directamente desde la base de datos.
 
-**Integrantes:**
+La aplicación utiliza SQLite para almacenar la información de manera persistente y SQLAlchemy ORM para gestionar las operaciones con la base de datos.
+
+### Integrantes
 - Francisca Alvarado
 - Camila Fuentes
 
-## Tecnologías utilizadas
+## 2. Tecnologías utilizadas
 
 - **Python 3:** lenguaje de programación utilizado para desarrollar la aplicación.
 - **Tkinter:** biblioteca utilizada para construir la interfaz gráfica.
-- **SQLAlchemy ORM:** herramienta para gestionar la conexión y las operaciones con la base de datos.
+- **SQLAlchemy ORM:** herramienta para gestionar las entidades y operaciones de la base de datos.
 - **SQLite:** sistema de base de datos utilizado para almacenar la información.
 - **Matplotlib:** biblioteca utilizada para generar gráficos estadísticos.
-- **Factory Method:** patrón de diseño creacional implementado para la creación de equipos deportivos.
+- **Factory Method:** patrón de diseño creacional utilizado para organizar la creación de equipos deportivos.
 
-## Instalación
+## 3. Instalación
 
 Para ejecutar el proyecto, se deben seguir los siguientes pasos:
 
-1. Clonar o descargar el repositorio desde GitHub.
+### 3.1. Descargar el repositorio
 
-2. Abrir la carpeta del proyecto en Visual Studio Code.
+Clonar o descargar el repositorio desde GitHub y abrir la carpeta del proyecto en Visual Studio Code.
 
-3. Crear un entorno virtual (opcional):
+### 3.2. Crear un entorno virtual
+
+Este paso es opcional.
 
 ```bash
 python -m venv venv
 ```
 
-4. Activar el entorno virtual:
+### 3.3. Activar el entorno virtual
 
 **Windows:**
+
 ```bash
 venv\Scripts\activate
 ```
 
 **Linux / macOS:**
+
 ```bash
 source venv/bin/activate
 ```
 
-5. Instalar las dependencias necesarias:
+### 3.4. Instalar las dependencias
+
+Ejecutar el siguiente comando:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Tkinter viene incluido normalmente con Python en Windows y macOS. En Linux puede requerir su instalación adicional.
+Tkinter normalmente viene incluido con Python en Windows y macOS. En Linux puede requerir una instalación adicional.
 
-## Ejecución del proyecto
+## 4. Ejecución del proyecto
 
-Para iniciar la aplicación, ejecutar el siguiente comando desde la carpeta raíz del proyecto:
+Para iniciar la aplicación, ejecutar desde la carpeta raíz:
 
 ```bash
 python main.py
 ```
 
-Al iniciar la aplicación, el sistema crea automáticamente las tablas de la base de datos si todavía no existen.
+Al iniciar el programa, se ejecuta la función `crear_tablas()`, que utiliza SQLAlchemy para crear las tablas de la base de datos cuando estas todavía no existen.
 
-La base de datos utilizada se llama `arriendos.db`, se encuentra en la raíz del proyecto y conserva la información registrada al cerrar y volver a ejecutar la aplicación.
+La base de datos se denomina `arriendos.db` y se genera en la raíz del proyecto.
 
-## Estructura del proyecto
+Los registros permanecen almacenados al cerrar y volver a abrir la aplicación, siempre que no se elimine el archivo de la base de datos.
+
+## 5. Estructura del proyecto
 
 ```text
 Proyecto-Final-PrograII/
@@ -109,120 +119,215 @@ Proyecto-Final-PrograII/
 └── .gitignore
 ```
 
-## Modelo de datos
+## 6. Modelo de datos
 
-El sistema utiliza cuatro entidades principales para organizar la información:
+El sistema utiliza cuatro entidades principales para organizar y relacionar la información.
 
 | Entidad | Atributos principales | Relaciones |
 |---|---|---|
 | Categoría | id, nombre, descripción | Una categoría puede tener muchos equipos. |
-| Equipo | id, nombre, categoria_id, precio_diario, stock_total, stock_disponible | Pertenece a una categoría y puede tener varios arriendos. |
+| Equipo | id, nombre, tipo_equipo, categoria_id, precio_diario, stock_total, stock_disponible | Pertenece a una categoría y puede tener varios arriendos. |
 | Cliente | id, nombre, correo, teléfono | Un cliente puede tener varios arriendos. |
-| Arriendo | id, equipo_id, cliente_id, fecha_inicio, fecha_fin_prevista, cantidad, estado | Pertenece a un equipo y a un cliente. |
+| Arriendo | id, equipo_id, cliente_id, fecha_inicio, fecha_fin_prevista, cantidad, estado | Se relaciona con un equipo y un cliente. |
 
-### Restricciones de integridad
+### 6.1. Relaciones entre entidades
 
-Se implementaron restricciones mediante `CheckConstraint` para mantener la consistencia de los datos:
+- Una categoría puede estar asociada a varios equipos.
+- Cada equipo pertenece a una categoría.
+- Un equipo puede tener varios registros de arriendo.
+- Un cliente puede realizar varios arriendos.
+- Cada arriendo corresponde a un equipo y a un cliente.
+
+Las relaciones se implementan mediante SQLAlchemy utilizando `relationship()` y `back_populates`.
+
+### 6.2. Diferencia entre categoría y tipo de equipo
+
+El sistema utiliza dos atributos diferentes para clasificar los equipos:
+
+**Categoría:** representa el deporte o actividad al que pertenece el equipamiento. Algunos ejemplos son Fútbol, Tenis, Básquetbol y Gimnasio.
+
+**Tipo de equipo:** identifica la clase de objeto que se registra y permite seleccionar la fábrica correspondiente mediante Factory Method. Los tipos implementados son:
+
+- Balón.
+- Raqueta.
+- Pesa.
+
+Por ejemplo, un balón de fútbol puede tener la categoría Fútbol y el tipo de equipo balon.
+
+### 6.3. Restricciones de integridad
+
+Se utilizan restricciones `CheckConstraint` para mantener la consistencia de los datos:
 
 - El precio diario debe ser mayor que cero.
 - El stock total no puede ser negativo.
 - El stock disponible no puede ser negativo.
 - El stock disponible no puede superar el stock total.
 - La cantidad de unidades arrendadas debe ser mayor que cero.
-- Los nombres de categorías y los correos de clientes deben ser únicos.
+- El estado del arriendo debe ser ACTIVO o DEVUELTO.
+- La fecha de término prevista no puede ser anterior a la fecha de inicio.
+- El nombre de la categoría debe ser único.
+- El correo del cliente debe ser único.
 
-Los estados de los arriendos son `ACTIVO` y `DEVUELTO`.
+Además, se activan las claves foráneas de SQLite mediante `PRAGMA foreign_keys=ON`.
 
-## Funcionalidades principales
+## 7. Funcionalidades principales
 
-### Gestión de categorías
+### 7.1. Gestión de categorías
+
 - Registrar nuevas categorías.
 - Consultar categorías existentes.
 - Modificar información.
+- Evitar categorías duplicadas.
 - Eliminar categorías cuando no tengan equipos asociados.
+- Validar que los campos obligatorios estén completos.
 
-### Gestión de equipos
+### 7.2. Gestión de equipos
+
 - Registrar equipos deportivos.
 - Asociar equipos a una categoría.
+- Seleccionar el tipo de equipo: balón, raqueta o pesa.
 - Definir precio diario y stock total.
-- Consultar equipos y disponibilidad.
+- Inicializar automáticamente el stock disponible.
+- Consultar equipos registrados y su disponibilidad.
 - Modificar información de los equipos.
-- Evitar eliminar equipos que tengan arriendos asociados.
+- Evitar modificar el stock por debajo de las unidades actualmente arrendadas.
+- Impedir la eliminación de equipos que tengan arriendos asociados.
 
-### Gestión de clientes
+### 7.3. Gestión de clientes
+
 - Registrar clientes.
-- Consultar información de clientes.
-- Modificar datos.
-- Eliminar clientes cuando no tengan arriendos asociados.
+- Consultar información.
+- Modificar datos personales.
+- Validar el formato básico del correo electrónico.
+- Evitar correos duplicados.
+- Impedir la eliminación de clientes que tengan arriendos asociados.
 
-### Gestión de arriendos
+### 7.4. Gestión de arriendos
+
 - Registrar arriendos asociados a clientes y equipos.
-- Validar que exista stock suficiente.
-- Descontar automáticamente las unidades arrendadas del inventario.
+- Validar que el equipo y el cliente existan.
+- Validar que la cantidad solicitada sea mayor que cero.
+- Comprobar que exista stock suficiente.
+- Descontar automáticamente las unidades arrendadas.
 - Consultar arriendos activos.
 - Consultar el historial completo.
 - Registrar devoluciones.
 - Restituir las unidades al inventario.
 - Evitar devoluciones duplicadas.
+- Permitir eliminar registros de arriendo restituyendo previamente el stock cuando corresponda.
 
-### Estadísticas y gráficos
+### 7.5. Estadísticas y gráficos
 
 El sistema incorpora dos gráficos desarrollados con Matplotlib:
 
-1. **Arriendos por categoría:** muestra la cantidad de operaciones de arriendo agrupadas por categoría.
-2. **Equipos más arrendados:** muestra los equipos con mayor cantidad de operaciones de arriendo.
+**1. Arriendos por categoría**
 
-Los gráficos obtienen la información directamente desde la base de datos.
+Representa la cantidad de operaciones de arriendo agrupadas por categoría.
 
-## Reglas de negocio y validaciones
+**2. Equipos más arrendados**
+
+Representa los equipos que registran una mayor cantidad de operaciones de arriendo.
+
+Los gráficos utilizan información obtenida desde la base de datos mediante el historial de arriendos.
+
+Se utiliza `Counter` para contabilizar las operaciones y Matplotlib para representar los resultados mediante gráficos de barras.
+
+## 8. Reglas de negocio y validaciones
 
 El sistema contempla las siguientes reglas:
 
+- No permite registrar nombres vacíos.
 - No permite registrar precios diarios iguales o inferiores a cero.
-- No permite registrar cantidades de stock negativas.
+- No permite ingresar cantidades de stock negativas.
 - No permite arrendar cantidades superiores al stock disponible.
-- No permite registrar arriendos con clientes o equipos inexistentes.
+- No permite registrar arriendos con equipos o clientes inexistentes.
+- No permite utilizar cantidades iguales o inferiores a cero.
 - No permite establecer una fecha de término anterior a la fecha de inicio.
+- No permite registrar fechas de inicio anteriores al día actual.
 - No permite devolver un arriendo que ya fue devuelto.
+- No permite que una devolución supere el stock total permitido.
 - No permite eliminar equipos o clientes que tengan arriendos asociados.
+- No permite modificar el stock total por debajo de las unidades actualmente arrendadas.
 - Al registrar una devolución, el stock disponible se actualiza automáticamente.
+- Las operaciones de registro, modificación y devolución utilizan transacciones de SQLAlchemy.
 - La información permanece almacenada al cerrar y volver a abrir la aplicación.
 
-## Patrón de diseño Factory Method
+## 9. Patrón de diseño Factory Method
 
-El proyecto implementa el patrón de diseño creacional **Factory Method**, cuyo propósito es delegar la creación de objetos a clases especializadas, evitando que el código que utiliza dichos objetos tenga que encargarse directamente de su construcción.
+El proyecto implementa el patrón de diseño creacional **Factory Method**, cuyo propósito es delegar la creación de objetos a clases especializadas, separando esta responsabilidad de la lógica principal del sistema.
 
-### Implementación en el proyecto
+### 9.1. Implementación en el proyecto
 
-El patrón se encuentra implementado en el archivo:
+La implementación se encuentra en el archivo:
 
 `backend/fabrica.py`
 
-Se utiliza una clase abstracta llamada `FabricaEquipo`, que define el método `crear_equipo()`.
+Se define una clase abstracta llamada `FabricaEquipo`, que hereda de `ABC` y declara el método abstracto `crear_equipo()`, utilizando el decorador `@abstractmethod`.
 
-A partir de ella se implementan tres fábricas concretas:
+A partir de esta clase se implementan tres fábricas concretas:
 
-- `FabricaBalon`
-- `FabricaRaqueta`
-- `FabricaPesa`
+- **FabricaBalon:** crea objetos Equipo y asigna el tipo de equipo "balon".
+- **FabricaRaqueta:** crea objetos Equipo y asigna el tipo de equipo "raqueta".
+- **FabricaPesa:** crea objetos Equipo y asigna el tipo de equipo "pesa".
 
-Cada fábrica crea un objeto de tipo `Equipo`, inicializando sus atributos y estableciendo el stock disponible igual al stock total.
+Cada fábrica implementa el método `crear_equipo()` y recibe los siguientes parámetros:
 
-La función `obtener_fabrica(tipo_equipo)` permite seleccionar la fábrica correspondiente según el tipo de equipamiento solicitado.
+- Nombre del equipo.
+- Identificador de la categoría.
+- Precio diario.
+- Stock total.
 
-### Integración con SQLAlchemy
+Además, establece automáticamente el stock disponible igual al stock total, ya que todas las unidades de un equipo nuevo se encuentran disponibles para arrendar.
 
-El módulo `backend/equipos.py` utiliza la función `obtener_fabrica()` para obtener la fábrica correspondiente y crear el equipo.
+### 9.2. Selección de la fábrica
 
-Posteriormente, el objeto creado se incorpora a la sesión de SQLAlchemy y se almacena en la base de datos SQLite.
+El módulo contiene la función `obtener_fabrica(tipo_equipo)`, que utiliza un diccionario para relacionar cada tipo de equipo con su fábrica correspondiente.
 
-### Importancia del patrón
+| Tipo de equipo | Fábrica |
+|---|---|
+| balon | FabricaBalon |
+| raqueta | FabricaRaqueta |
+| pesa | FabricaPesa |
 
-La implementación permite centralizar la creación de equipos deportivos y separar esta responsabilidad de la lógica de registro y gestión.
+La función utiliza `strip()` y `lower()` para normalizar el texto recibido.
 
-De esta manera, se facilita la incorporación de nuevas fábricas y se mejora la organización, reutilización y mantenimiento del código.
+Si el tipo solicitado no existe en el diccionario, genera una excepción `ValueError`, indicando que el tipo de equipo no es reconocido.
 
-## Pruebas de demostración
+### 9.3. Integración con el backend
+
+El patrón se conecta con la lógica de negocio mediante el archivo `backend/equipos.py`, específicamente en la función `registrar_equipo()`.
+
+El proceso de creación funciona de la siguiente manera:
+
+1. La interfaz gráfica recibe los datos ingresados por el usuario.
+2. El backend valida el nombre, el precio, el stock y el tipo de equipo.
+3. Comprueba que la categoría seleccionada exista en la base de datos.
+4. Utiliza `obtener_fabrica(tipo_equipo)` para seleccionar la fábrica correspondiente.
+5. Ejecuta `fabrica.crear_equipo()` para construir el objeto.
+6. Agrega el objeto creado a la sesión de SQLAlchemy.
+7. Finalmente, SQLAlchemy almacena el registro en SQLite.
+
+### 9.4. Integración con el modelo ORM
+
+El modelo `Equipo`, definido en `modelos.py`, incorpora el atributo `tipo_equipo`, que permite almacenar el tipo de equipamiento creado.
+
+Las tres fábricas generan instancias del mismo modelo persistente `Equipo`, pero cada una configura un valor diferente para identificar su tipo.
+
+Esto permite mantener una estructura de almacenamiento común y diferenciar los equipos registrados.
+
+### 9.5. Importancia y ventajas del patrón
+
+La implementación de Factory Method permite:
+
+- Separar la creación de objetos de la lógica de negocio.
+- Centralizar el proceso de construcción de equipos.
+- Evitar repetir la lógica de inicialización de los objetos en distintos lugares del sistema.
+- Facilitar la incorporación de nuevos tipos de equipamiento mediante nuevas fábricas concretas.
+- Mejorar la organización, reutilización y mantenimiento del código.
+
+En conclusión, Factory Method permite que el sistema seleccione una fábrica especializada según el tipo de equipamiento solicitado, genere el objeto correspondiente y posteriormente lo integre al modelo ORM para su almacenamiento en la base de datos.
+
+## 10. Pruebas de demostración
 
 Se realizaron pruebas funcionales directamente en la aplicación para comprobar las operaciones principales del sistema.
 
@@ -233,55 +338,53 @@ Se realizaron pruebas funcionales directamente en la aplicación para comprobar 
 | 3 | Intentar arrendar 4 unidades adicionales. | Rechazar la operación por stock insuficiente. | Correcto |
 | 4 | Registrar la devolución de las 2 unidades. | Stock disponible igual a 5 y estado DEVUELTO. | Correcto |
 | 5 | Intentar devolver nuevamente el mismo arriendo. | Rechazar la devolución duplicada. | Correcto |
-| 6 | Cerrar y volver a abrir la aplicación. Consultar los gráficos. | Mantener los datos y generar los gráficos desde la base de datos. | Correcto |
+| 6 | Cerrar y volver a abrir la aplicación y consultar los gráficos. | Mantener los datos y generar los gráficos desde la base de datos. | Correcto |
 
-También se verificó que el sistema impida eliminar equipos que tengan arriendos asociados.
+También se verificó el funcionamiento de las operaciones CRUD, las validaciones de datos y la protección de registros relacionados.
 
-## Capturas de pantalla
+## 11. Capturas de pantalla
 
-Las siguientes imágenes muestran el funcionamiento de la aplicación y las pruebas realizadas.
-
-### 1. Ventana principal
+### 11.1. Ventana principal
 
 ![Ventana principal del sistema](capturas/01_principal.png)
 
-### 2. Registro de equipos con stock inicial de 5 unidades
+### 11.2. Registro de equipos con stock inicial de 5 unidades
 
 ![Equipos registrados con stock total y disponible de 5](capturas/02_equipo_stock5.png)
 
-### 3. Registro de arriendo de 2 unidades
+### 11.3. Registro de arriendo de 2 unidades
 
 ![Arriendo registrado con estado ACTIVO](capturas/03_arriendo_2.png)
 
-### 4. Validación de stock insuficiente
+### 11.4. Validación de stock insuficiente
 
 ![Mensaje de rechazo por stock insuficiente](capturas/04_rechazo_4.png)
 
-### 5. Registro de devolución
+### 11.5. Registro de devolución
 
 ![Arriendo con estado DEVUELTO](capturas/05_devolucion.png)
 
-### 6. Validación de devolución duplicada
+### 11.6. Validación de devolución duplicada
 
 ![Mensaje de rechazo de devolución duplicada](capturas/06_devolucion_duplicada.png)
 
-### 7. Gráficos estadísticos y persistencia de datos
+### 11.7. Gráficos estadísticos y persistencia de datos
 
 ![Gráficos de arriendos por categoría y equipos más arrendados](capturas/07_graficos.png)
 
-### 8. Validación de eliminación de equipos asociados a arriendos
+### 11.8. Validación de eliminación de equipos asociados a arriendos
 
 ![Mensaje que impide eliminar equipos con arriendos asociados](capturas/08_registro_vinculado.png)
 
-## Fuentes consultadas
-
-### Tkinter
-- Documentación oficial de Python – Tkinter:  
-  https://docs.python.org/es/3/library/tkinter.html
+## 12. Fuentes consultadas
 
 ### Matplotlib
 - Documentación oficial de Matplotlib – Tutorials:  
   https://matplotlib.org/stable/tutorials/index.html
+
+### Tkinter
+- Python Software Foundation – Documentación oficial de Tkinter:
+  https://docs.python.org/3/library/tkinter.html
 
 ### Factory Method
 - Refactoring Guru – Patrón de diseño Factory Method:  
